@@ -4,6 +4,16 @@ import { launchAppById } from '@/core/services/bootstrap';
 import { useWmStore } from '@/core/wm/store';
 import githubData from '@/data/github.json';
 import portfolioData from '@/data/portfolio.json';
+import {
+  getHyperbeamActiveInfo,
+  hyperbeamNavAction,
+  isHyperbeamInCooldown,
+  navigateHyperbeamSession,
+  resizeHyperbeamToSlot,
+  setHyperbeamDisconnectHandler,
+  teardownHyperbeamSession,
+  type HyperbeamStatus,
+} from './hyperbeamClient';
 import './projects.css';
 
 type SnapshotSection = 'home' | 'projects' | 'github' | 'writing';
@@ -63,6 +73,7 @@ const DEFAULT_BOOKMARKS: ZenBookmark[] = [
     url: 'https://github.com/himanshu-gunwant',
     icon: 'code_blocks',
     builtin: true,
+    preferLive: true,
   },
   {
     id: 'bm-projects',
@@ -283,6 +294,15 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
   const [iframeLoading, setIframeLoading] = useState(false);
   const [iframeFailed, setIframeFailed] = useState(false);
   const [iframeNonce, setIframeNonce] = useState(0);
+  const [hyperbeamStatus, setHyperbeamStatus] = useState<HyperbeamStatus>(() =>
+    getHyperbeamActiveInfo().connected ? 'connected' : 'idle',
+  );
+  const [hyperbeamNote, setHyperbeamNote] = useState<string>('');
+  const [hyperbeamExpiresAt, setHyperbeamExpiresAt] = useState<number | null>(
+    () => getHyperbeamActiveInfo().expiresAtMs ?? null,
+  );
+  const [cloudRemainingSec, setCloudRemainingSec] = useState<number | null>(null);
+  const hyperbeamSlotRef = useRef<HTMLDivElement | null>(null);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== 'undefined' ? navigator.onLine !== false : true,
   );
@@ -296,6 +316,82 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
   const currentUrl = getRouteUrl(currentRoute);
   const currentHost = currentRoute.kind === 'web' ? safeParseHost(currentRoute.url) : safeParseHost(currentUrl);
   const [omniboxValue, setOmniboxValue] = useState(currentUrl);
+  const cloudLiveWanted =
+    currentRoute.kind === 'web' &&
+    currentRoute.mode === 'live' &&
+    !currentRoute.searchQuery &&
+    !isInceptionHost(currentHost) &&
+    isOnline;
+
+  useEffect(() => {
+    setHyperbeamDisconnectHandler((reason) => {
+      setHyperbeamStatus('fallback');
+      setHyperbeamExpiresAt(null);
+      setHyperbeamNote(`Cloud VM ended (${reason}); using local fallback.`);
+    });
+    return () => {
+      setHyperbeamDisconnectHandler(null);
+      queueMicrotask(() => {
+        if (!useWmStore.getState().windows[windowId]) {
+          void teardownHyperbeamSession();
+        }
+      });
+    };
+  }, [windowId]);
+
+  useEffect(() => {
+    if (!hyperbeamExpiresAt || hyperbeamStatus !== 'connected') {
+      setCloudRemainingSec(null);
+      return;
+    }
+    const updateTick = () => {
+      setCloudRemainingSec(Math.max(0, Math.ceil((hyperbeamExpiresAt - Date.now()) / 1000)));
+    };
+    updateTick();
+    const id = window.setInterval(updateTick, 1000);
+    return () => window.clearInterval(id);
+  }, [hyperbeamExpiresAt, hyperbeamStatus]);
+
+  useEffect(() => {
+    if (!cloudLiveWanted) {
+      setIframeLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setHyperbeamStatus(isHyperbeamInCooldown() && !getHyperbeamActiveInfo().connected ? 'fallback' : 'connecting');
+    setIframeLoading(true);
+
+    void navigateHyperbeamSession(hyperbeamSlotRef.current, currentRoute.url).then((res) => {
+      if (cancelled) return;
+      if (res.ok) {
+        setHyperbeamStatus('connected');
+        setHyperbeamNote('');
+        setHyperbeamExpiresAt(res.expiresAtMs ?? null);
+        setIframeLoading(false);
+        setIframeFailed(false);
+      } else {
+        setHyperbeamStatus('fallback');
+        setHyperbeamNote(res.message || '');
+        setHyperbeamExpiresAt(null);
+        if (isFrameBlockedHost(currentHost)) {
+          setIframeLoading(false);
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cloudLiveWanted, currentHost, currentRoute]);
+
+  useEffect(() => {
+    const slot = hyperbeamSlotRef.current;
+    if (!slot || hyperbeamStatus !== 'connected' || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => resizeHyperbeamToSlot(slot));
+    ro.observe(slot);
+    return () => ro.disconnect();
+  }, [hyperbeamStatus, cloudLiveWanted]);
 
   // Persist bookmarks
   useEffect(() => {
@@ -510,10 +606,6 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
       navigateActiveTab({ kind: 'web', url, mode: 'live' });
       return;
     }
-    if (host.includes('github.com') && url.toLowerCase().includes('himanshu-gunwant') && !url.toLowerCase().includes('himanshu-gunwant/')) {
-      navigateActiveTab({ kind: 'web', url, mode: 'snapshot' });
-      return;
-    }
     navigateActiveTab({ kind: 'web', url, mode: 'live' });
   };
 
@@ -556,11 +648,13 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
     (currentRoute.kind === 'snapshot' && currentRoute.section !== 'github') ||
     (currentRoute.kind === 'web' && isEmbeddableHimanshuHost(currentHost));
 
+  const isCloudActive = cloudLiveWanted && hyperbeamStatus === 'connected';
+
   const isCurrentlyLive =
     currentRoute.kind === 'web' &&
     currentRoute.mode === 'live' &&
     !isInceptionHost(currentHost) &&
-    !isFrameBlockedHost(currentHost);
+    (isCloudActive || !isFrameBlockedHost(currentHost));
 
   const handleToggleLiveSnapshot = () => {
     if (!isHimanshuToggleableSite) return;
@@ -600,10 +694,41 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
   };
 
   const handleRefresh = () => {
+    if (isCloudActive) {
+      void hyperbeamNavAction('reload');
+      return;
+    }
     if (isCurrentlyLive) {
       setIframeFailed(false);
       setIframeLoading(true);
       setIframeNonce((n) => n + 1);
+    }
+  };
+
+  const handleEndCloudSession = async () => {
+    await teardownHyperbeamSession();
+    setHyperbeamStatus('fallback');
+    setHyperbeamExpiresAt(null);
+    setHyperbeamNote('Cloud VM stopped.');
+  };
+
+  const handleRetryCloud = async () => {
+    if (!cloudLiveWanted) return;
+    setHyperbeamStatus('connecting');
+    setIframeLoading(true);
+    const res = await navigateHyperbeamSession(hyperbeamSlotRef.current, currentRoute.url, true);
+    if (res.ok) {
+      setHyperbeamStatus('connected');
+      setHyperbeamNote('');
+      setHyperbeamExpiresAt(res.expiresAtMs ?? null);
+      setIframeLoading(false);
+    } else {
+      setHyperbeamStatus('fallback');
+      setHyperbeamNote(res.message || '');
+      setHyperbeamExpiresAt(null);
+      if (isFrameBlockedHost(currentHost)) {
+        setIframeLoading(false);
+      }
     }
   };
 
@@ -1177,18 +1302,36 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
                   {isGithubProfile ? ' Rendering offline cached GitHub snapshot below.' : ''}
                 </span>
               </div>
-              <a
-                href={route.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="zen-primary-btn"
-              >
-                <span className="material-icon" style={{ fontSize: 15 }}>
-                  open_in_new
-                </span>
-                Open in New Tab
-              </a>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {hyperbeamNote && (
+                  <button
+                    type="button"
+                    className="zen-secondary-btn"
+                    data-testid="zen-retry-cloud-btn"
+                    onClick={() => void handleRetryCloud()}
+                  >
+                    Retry Cloud VM
+                  </button>
+                )}
+                <a
+                  href={route.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="zen-primary-btn"
+                >
+                  <span className="material-icon" style={{ fontSize: 15 }}>
+                    open_in_new
+                  </span>
+                  Open in New Tab
+                </a>
+              </div>
             </section>
+
+            {hyperbeamNote && (
+              <div style={{ fontSize: 11.5, color: 'var(--m3-on-surface-variant)' }}>
+                Cloud status: {hyperbeamNote}
+              </div>
+            )}
 
             {isGithubProfile && renderGithubSnapshot()}
           </div>
@@ -1670,9 +1813,91 @@ export const ProjectsApp: React.FC<AppWindowProps> = ({ windowId, launchArgs }) 
         </div>
 
         {/* Active Viewport */}
+        {cloudLiveWanted && hyperbeamStatus === 'connecting' && (
+          <main className="zen-viewport" data-testid="zen-cloud-connecting">
+            <div className="zen-content">
+              <section className="zen-hero">
+                <span className="zen-hero-eyebrow">
+                  <span className="material-icon" style={{ fontSize: 14 }}>
+                    cloud
+                  </span>
+                  Hyperbeam Cloud Browser
+                </span>
+                <h1 className="zen-hero-title">Connecting to {currentHost}...</h1>
+                <p className="zen-hero-about">
+                  Starting sandboxed cloud Chromium session (5m max lifetime, auto-closes when idle).
+                </p>
+              </section>
+            </div>
+          </main>
+        )}
+
+        <div
+          className="zen-live-viewport"
+          style={{ display: isCloudActive ? 'flex' : 'none' }}
+          aria-hidden={!isCloudActive}
+        >
+          <div className="zen-live-banner" data-testid="zen-cloud-banner">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span className="material-icon" style={{ fontSize: 15, color: 'var(--m3-primary)' }}>
+                cloud
+              </span>
+              <span>
+                Hyperbeam Cloud VM: <strong>{currentHost}</strong>
+                {cloudRemainingSec !== null ? ` · ${Math.floor(cloudRemainingSec / 60)}m ${String(cloudRemainingSec % 60).padStart(2, '0')}s` : ''}
+              </span>
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button
+                type="button"
+                className="zen-secondary-btn"
+                style={{ padding: '4px 10px', fontSize: 11 }}
+                onClick={() => void hyperbeamNavAction('back')}
+              >
+                VM Back
+              </button>
+              <button
+                type="button"
+                className="zen-secondary-btn"
+                style={{ padding: '4px 10px', fontSize: 11 }}
+                onClick={() => void hyperbeamNavAction('forward')}
+              >
+                VM Fwd
+              </button>
+              {isHimanshuToggleableSite && (
+                <button
+                  type="button"
+                  className="zen-secondary-btn"
+                  style={{ padding: '4px 10px', fontSize: 11 }}
+                  onClick={handleToggleLiveSnapshot}
+                >
+                  Switch to Snapshot
+                </button>
+              )}
+              <button
+                type="button"
+                className="zen-secondary-btn"
+                data-testid="zen-end-cloud-btn"
+                style={{ padding: '4px 10px', fontSize: 11 }}
+                onClick={() => void handleEndCloudSession()}
+              >
+                End Cloud VM
+              </button>
+            </div>
+          </div>
+          <div
+            ref={hyperbeamSlotRef}
+            data-testid="zen-hyperbeam-stage"
+            className="zen-live-iframe"
+          />
+        </div>
+
         {currentRoute.kind === 'newtab' && <main className="zen-viewport">{renderNewTabPage()}</main>}
 
-        {currentRoute.kind === 'web' && renderWebRoute(currentRoute)}
+        {!isCloudActive &&
+          !(cloudLiveWanted && hyperbeamStatus === 'connecting') &&
+          currentRoute.kind === 'web' &&
+          renderWebRoute(currentRoute)}
 
         {currentRoute.kind === 'snapshot' && (
           <main className="zen-viewport">

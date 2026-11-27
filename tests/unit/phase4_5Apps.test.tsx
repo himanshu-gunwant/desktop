@@ -135,7 +135,7 @@ describe('Phase 4 & 5 Applications', () => {
       expect(container.textContent?.toLowerCase() ?? '').not.toMatch(/resum[eé]|curriculum vitae|\bcv\b/);
     });
 
-    it('supports New Tab (about:home), Bookmarks Bar persistence, Live/Snapshot toggle, GitHub frame-block fallback, and Inception Guard', () => {
+    it('supports New Tab (about:home), Bookmarks Bar persistence, Live/Snapshot toggle, GitHub frame-block fallback, and Inception Guard', async () => {
       const { container, unmount } = render(<ProjectsApp windowId="win-proj" />);
 
       // Default Bookmarks Bar items
@@ -150,9 +150,9 @@ describe('Phase 4 & 5 Applications', () => {
       expect(screen.getByTestId('zen-view-newtab')).toBeTruthy();
       expect((screen.getByLabelText('Browser address bar') as HTMLInputElement).value).toBe('about:home');
 
-      // Live vs Snapshot toggle on Himanshu's site
+      // Live vs Snapshot toggle on Himanshu's site (awaits async Hyperbeam check -> local iframe fallback in jsdom)
       fireEvent.click(screen.getByTestId('zen-bookmark-bm-home'));
-      const liveIframe = screen.getByTestId('zen-live-iframe') as HTMLIFrameElement;
+      const liveIframe = (await screen.findByTestId('zen-live-iframe')) as HTMLIFrameElement;
       expect(liveIframe.getAttribute('src')).toBe('https://himanshugunwant.com');
 
       const modeToggle = screen.getByTestId('zen-mode-toggle');

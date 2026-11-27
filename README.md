@@ -6,7 +6,7 @@ Intended deployment URL: https://desktop.himanshugunwant.com
 
 ## Overview
 
-Instead of a static portfolio site, this application boots into a simulated Wayland compositor and desktop shell modeled on my Arch/CachyOS configuration. Everything runs client-side with zero backend services or server functions.
+Instead of a static portfolio site, this application boots into a simulated Wayland compositor and desktop shell modeled on my Arch/CachyOS configuration. The desktop shell, WM, and virtual filesystem run client-side, while an optional lightweight Cloudflare Pages Function (`/api/hyperbeam`) proxies Hyperbeam Cloud Browser sessions with free-tier guardrails.
 
 Key parts of the desktop:
 
@@ -16,7 +16,7 @@ Key parts of the desktop:
 - **Browser Virtual Filesystem & Live Dotfiles**: Seeded home directory backed by `@zenfs/core` + `@zenfs/dom` (IndexedDB with memory fallback), including `~/.config/hypr/variables.lua` and `~/.config/caelestia/shell.json`. Saving edits in Codium triggers a live reload of gaps, rounding, blur, and shell settings.
 - **Desktop Applications** (code-split via `React.lazy` with retryable error boundaries):
   - **Kitty**: `xterm.js` terminal emulator running an in-browser Fish-style interpreter with pipelines, redirections, tab completion, `fastfetch`, `hyprctl`, `qalc`, inline sprites, and `neo`, `cava`, `pokedex`, and `kurukuru` overlays.
-  - **Projects (Zen Browser)**: Portfolio, GitHub repos, and writing viewer with browser tabs, bookmark persistence, live iframe loading (including `himanshugunwant.com` and `links.himanshugunwant.com`), and frame-block fallback notices.
+  - **Projects (Zen Browser)**: Portfolio, GitHub repos, and writing viewer with browser tabs, bookmark persistence, default Hyperbeam Cloud Browser runtime for live browsing (when `HYPERBEAM_API_KEY` is configured), and automatic fallback to local snapshots and sandboxed iframes (`himanshugunwant.com` and `links.himanshugunwant.com`).
   - **Codium**: CodeMirror 6 editor with syntax highlighting (Lua, JSON, Markdown, CSS, JS, HTML) and live Markdown preview.
   - **Thunar**, **btop**, **Qalculate!**, **Music & Cava** (Web Audio synth + spectrum canvas), **Nexus Settings**, and **Keybindings Reference**.
 - **Mobile Layout (`< 768px`)**: Swipeable workspace deck, mobile quick-keys strip for Kitty, workspace switcher, and compact bottom capsule dock.
@@ -24,6 +24,7 @@ Key parts of the desktop:
 ## Tech Stack
 
 - **UI & State**: React 19, TypeScript 7, Zustand 5
+- **Browser & Cloud VM**: `@hyperbeam/web` via Cloudflare Pages Functions (`/api/hyperbeam`)
 - **Terminal & Editor**: `@xterm/xterm`, `@xterm/addon-fit`, `@xterm/addon-webgl`, CodeMirror 6 (`@codemirror/*`)
 - **Filesystem & Math**: `@zenfs/core`, `@zenfs/dom`, `mathjs`, custom safe expression parser (`src/core/calc/safeEval.ts`)
 - **Theming & Search**: `@material/material-color-utilities`, `fuzzysort`, `html-to-image`
@@ -33,6 +34,8 @@ Key parts of the desktop:
 
 ```text
 ├── .github/workflows/ci.yml   # CI workflow (audit, typecheck, lint, unit, build, E2E)
+├── functions/
+│   └── api/hyperbeam.ts       # Cloudflare Pages Function for Hyperbeam VM sessions & guardrails
 ├── public/
 │   ├── _headers               # Cloudflare Pages security headers, CSP & immutable caching
 │   ├── robots.txt
@@ -74,8 +77,8 @@ Vite starts a local dev server with HMR. Pre-optimized `.woff2` fonts, animated 
 ## Testing & Build Verification
 
 ```bash
-pnpm typecheck     # TypeScript check (tsc --noEmit)
-pnpm lint          # Lint src, tests, and scripts with oxlint
+pnpm typecheck     # TypeScript check (app + functions/)
+pnpm lint          # Lint src, functions, tests, and scripts with oxlint
 pnpm test:unit     # Unit and component tests (Vitest + jsdom)
 pnpm build         # Production static build in dist/
 pnpm audit:cf      # Verify Cloudflare Pages limits, headers, and core bundle budget
@@ -98,7 +101,10 @@ Cloudflare Pages configuration:
 - **Build command**: `pnpm build`
 - **Build output directory**: `dist`
 - **Root directory**: `/`
-- **Environment variables**: `NODE_VERSION=22`
+- **Environment variables**:
+  - `NODE_VERSION=22`
+  - `HYPERBEAM_API_KEY` *(Secret, optional)* — enables live Hyperbeam Cloud Browser sessions inside Zen Browser; when unset, Zen Browser automatically falls back to sandboxed iframes and local snapshots.
+  - `HYPERBEAM_MAX_VMS` *(optional, default `2`, clamped `1–10`)* — max concurrent active Hyperbeam VMs allowed to protect the 10,000 free min/month quota (alongside per-IP `12s` cooldown, `20s` offline / `2m` inactive / `5m` max session timeouts, single-VM tab reuse, and immediate teardown on window close).
 - **Custom domain**: `desktop.himanshugunwant.com`
 
 ## Third-Party Assets, Attribution & Licensing
@@ -107,6 +113,7 @@ The original source code in this repository is licensed under the [MIT License](
 
 Third-party resources and data sources:
 
+- **Cloud Browser**: Optional live remote browser tabs are powered by [Hyperbeam](https://hyperbeam.com/) (`@hyperbeam/web`) when `HYPERBEAM_API_KEY` is configured.
 - **Weather data**: Live weather forecasts are powered by [Open-Meteo](https://open-meteo.com/) (free API, attributed under CC BY 4.0).
 - **Fonts**: `Google Sans Flex` and `Material Symbols Rounded` (Apache-2.0), `JetBrainsMono Nerd Font` (OFL-1.1).
 - **Shell layout & mark**: Caelestia shell design patterns and `public/assets/logo.svg` follow upstream Caelestia dotfiles (GPL-3.0).

@@ -305,6 +305,49 @@ test.describe('Phase 6 QA, Live Zen Browser & Parity (1920x1080)', () => {
     guards.assertClean();
   });
 
+  test('Hyperbeam Cloud VM capacity fallback surfaces Retry Cloud VM cleanly', async ({ page }) => {
+    const guards = attachNetworkAndErrorGuards(page);
+    let hyperbeamPostCount = 0;
+
+    await page.route('**/api/hyperbeam', async (route) => {
+      if (route.request().method() === 'POST') {
+        hyperbeamPostCount += 1;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          available: false,
+          reason: 'capacity_reached',
+          retryAfterSec: 15,
+          message: 'Max concurrent cloud sessions (2) active; using local fallback.',
+        }),
+      });
+    });
+
+    await page.goto('/');
+    await dismissWelcomeToastIfPresent(page);
+    await page.keyboard.press('Alt+2');
+
+    await page.locator('[data-testid="zen-bookmark-bm-github"]').click();
+    await expect(page.locator('[data-testid="zen-frame-blocked-notice"]')).toContainText(
+      'X-Frame-Options / CSP: frame-ancestors',
+    );
+    await expect(page.locator('[data-testid="zen-view-github"]')).toContainText('himanshu-gunwant');
+    await expect(page.locator('[data-testid="projects-app"]')).toContainText(
+      'Cloud status: Max concurrent cloud sessions (2) active; using local fallback.',
+    );
+
+    const retryBtn = page.locator('[data-testid="zen-retry-cloud-btn"]');
+    await expect(retryBtn).toBeVisible();
+    expect(hyperbeamPostCount).toBe(1);
+
+    await retryBtn.click();
+    await expect.poll(() => hyperbeamPostCount).toBe(2);
+
+    guards.assertClean();
+  });
+
   test('3-window Hyprland BSP tiling, AreaPicker, A11y names, tab-visibility pause & reducedMotion 0.01ms', async ({
     page,
   }, testInfo) => {
