@@ -11,7 +11,7 @@ Instead of a static portfolio site, this application boots into a simulated Wayl
 Key parts of the desktop:
 
 - **Tiling Window Manager**: Binary space partitioning (`dwindle`) tiling solver, floating window move/resize drag handles, fullscreen/maximize modes, tabbed window groups, pinned picture-in-picture windows, workspaces `1–10`, and special scratchpad workspaces (`special`, `sysmon`, `music`).
-- **Caelestia Shell**: 60 px rotated-label left status bar with gooey cutout geometry, attached bar popouts, keyboard launcher (`>calc`, `>scheme`, `>variant`, `>wallpaper`), multi-tab dashboard (clock, media transport, simulated telemetry, weather), notification sidebar, utilities drawer, session power menu, area capture picker, OSD overlays, and lock screen.
+- **Caelestia Shell**: 60 px rotated-label left status bar with gooey cutout geometry, attached bar popouts, keyboard launcher (`>calc`, `>scheme`, `>variant`, `>wallpaper`), multi-tab dashboard (clock, media transport, simulated telemetry, live Tiruchirappalli weather via Open-Meteo), notification sidebar, utilities drawer, session power menu, area capture picker, OSD overlays, and lock screen.
 - **Material 3 Dynamic Theming**: Extracts Material 3 tonal schemes from wallpapers inside a background Web Worker using `@material/material-color-utilities` and updates CSS variables across windows and drawers in real time.
 - **Browser Virtual Filesystem & Live Dotfiles**: Seeded home directory backed by `@zenfs/core` + `@zenfs/dom` (IndexedDB with memory fallback), including `~/.config/hypr/variables.lua` and `~/.config/caelestia/shell.json`. Saving edits in Codium triggers a live reload of gaps, rounding, blur, and shell settings.
 - **Desktop Applications** (code-split via `React.lazy` with retryable error boundaries):
@@ -101,12 +101,15 @@ Cloudflare Pages configuration:
 - **Environment variables**: `NODE_VERSION=22`
 - **Custom domain**: `desktop.himanshugunwant.com`
 
-## Third-Party Assets & Licensing
+## Third-Party Assets, Attribution & Licensing
 
-No project-wide open-source `LICENSE` file is attached yet; copyright in the original application code belongs to [`himanshu-gunwant`](https://github.com/himanshu-gunwant) until a license is selected.
+The original source code in this repository is licensed under the [MIT License](LICENSE). If you fork or reuse this project, please replace or remove all personal information, profile data, email addresses, domains, and portfolio entries (`src/data/portfolio.json`, `src/data/github.json`, simulated home content, and personal links).
 
-Bundled third-party resources:
+Third-party resources and data sources:
 
+- **Weather data**: Live weather forecasts are powered by [Open-Meteo](https://open-meteo.com/) (free API, attributed under CC BY 4.0).
 - **Fonts**: `Google Sans Flex` and `Material Symbols Rounded` (Apache-2.0), `JetBrainsMono Nerd Font` (OFL-1.1).
 - **Shell layout & mark**: Caelestia shell design patterns and `public/assets/logo.svg` follow upstream Caelestia dotfiles (GPL-3.0).
 - **Artwork & sprites**: Animated Pokémon sprites (`public/assets/sprites/*.webp`), wallpaper assets (`public/assets/wallpaper/*`), and `public/assets/kurukuru.webp` include third-party/fan-made character artwork included solely for personal portfolio showcase.
+
+If you found this project useful or used it as inspiration, a star on the repository is appreciated.

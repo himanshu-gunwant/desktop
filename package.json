@@ -2,6 +2,7 @@
   "name": "desktop",
   "version": "1.0.0",
   "description": "Browser-based replica of a CachyOS + Hyprland + Caelestia Quickshell desktop environment.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "homepage": "https://desktop.himanshugunwant.com",
