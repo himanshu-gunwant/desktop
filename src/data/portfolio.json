@@ -1,0 +1,97 @@
+{
+  "generatedAt": "2026-11-27",
+  "owner": {
+    "name": "Himanshu Gunwant",
+    "handle": "himanshu-gunwant",
+    "tagline": "Developer · Builder · Student @ IIIT Tiruchirappalli",
+    "about": "Computer Science undergraduate at IIIT Tiruchirappalli, interested in building products, backend systems, and exploring how things work under the hood.",
+    "website": "https://himanshugunwant.com",
+    "links": "https://links.himanshugunwant.com",
+    "github": "https://github.com/himanshu-gunwant",
+    "email": "hello@himanshugunwant.com",
+    "socials": [
+      { "label": "GitHub", "url": "https://github.com/himanshu-gunwant" },
+      { "label": "Links", "url": "https://links.himanshugunwant.com" },
+      { "label": "X / Twitter", "url": "https://x.com/himanshugg_" },
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/himanshugunwant/" },
+      { "label": "YouTube", "url": "https://www.youtube.com/@Himanshu-Gunwant" }
+    ]
+  },
+  "projects": [
+    {
+      "id": "relay-x",
+      "name": "Relay X",
+      "status": "Active Open Source",
+      "summary": "Mobile companion for remote development and autonomous AI coding workflows.",
+      "stack": ["Flutter", "Fastify", "WebSockets", "TypeScript", "Tailscale"],
+      "githubUrl": "https://github.com/himanshu-gunwant/Relay-X",
+      "caseStudyUrl": "https://himanshugunwant.com/projects/relay-x",
+      "liveUrl": null,
+      "highlights": [
+        "Streams agent reasoning steps, tool calls, and workspace transcripts over encrypted WebSockets on port 3579",
+        "Bcrypt pre-shared key handshake + Firebase Cloud Messaging intervention alerts for stalled coding prompts",
+        "Workstation telemetry cards (CPU, RAM, thermals, fans), file tree diff viewer, and Wake-on-LAN"
+      ]
+    },
+    {
+      "id": "paste",
+      "name": "Paste",
+      "status": "Live in Production · Open Source",
+      "summary": "Modern, production-grade pastebin platform featuring atomic burn-after-read, revision diffing, and developer APIs.",
+      "stack": ["Next.js 15", "React 19", "CodeMirror 6", "Express 5", "PostgreSQL 16", "Redis 7", "BullMQ 5"],
+      "githubUrl": "https://github.com/himanshu-gunwant/Paste",
+      "caseStudyUrl": "https://himanshugunwant.com/projects/paste",
+      "liveUrl": "https://paste.himanshugunwant.com",
+      "highlights": [
+        "Single-query atomic SQL burn-after-reading eliminating concurrent read race conditions",
+        "Argon2id password protection + CSPRNG localStorage management vault for anonymous authors",
+        "Redis buffered view counters flushed via BullMQ workers + 20-snapshot side-by-side diffing"
+      ]
+    },
+    {
+      "id": "portfolio",
+      "name": "himanshugunwant.com",
+      "status": "Live",
+      "summary": "Minimalist personal portfolio and writing space built with Next.js 15, Tailwind CSS, and MDX.",
+      "stack": ["Next.js 15", "TypeScript", "Tailwind CSS", "MDX"],
+      "githubUrl": "https://github.com/himanshu-gunwant/portfolio",
+      "caseStudyUrl": "https://himanshugunwant.com",
+      "liveUrl": "https://himanshugunwant.com",
+      "highlights": [
+        "Zero CMS bloat: static MDX content, typed metadata, RSS/Sitemap/llms.txt feeds",
+        "Clean editorial typography and project architecture breakdowns"
+      ]
+    },
+    {
+      "id": "links",
+      "name": "Links",
+      "status": "Live",
+      "summary": "Unified link-in-bio web application organizing social profiles, writing, and project endpoints.",
+      "stack": ["TypeScript", "Next.js", "Tailwind CSS"],
+      "githubUrl": "https://github.com/himanshu-gunwant/Links",
+      "caseStudyUrl": "https://links.himanshugunwant.com",
+      "liveUrl": "https://links.himanshugunwant.com",
+      "highlights": [
+        "Fast single-page navigation hub deployed for instant profile routing"
+      ]
+    }
+  ],
+  "writing": [
+    {
+      "slug": "building-in-public",
+      "title": "Building in public: the calm way",
+      "date": "2026 · 11",
+      "summary": "Why sharing raw progress beats polished launches, and how to stay grounded while doing it.",
+      "url": "https://himanshugunwant.com/writing/building-in-public",
+      "excerpt": "Building in public doesn't mean broadcasting every minor bug or burning yourself out on social feeds. It simply means leaving the workshop door slightly ajar."
+    },
+    {
+      "slug": "why-i-chose-nextjs",
+      "title": "Why I choose minimal stacks for personal projects",
+      "date": "2026 · 09",
+      "summary": "Choosing quiet constraints over complex micro-architectures for long-term maintainability.",
+      "url": "https://himanshugunwant.com/writing/why-i-chose-nextjs",
+      "excerpt": "A website built with minimal moving parts can sit untouched for three years and still build cleanly on the first run."
+    }
+  ]
+}

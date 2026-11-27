@@ -1,0 +1,166 @@
+:root {
+  /* Fonts */
+  --font-ui: 'Google Sans Flex', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrainsMono Nerd Font', ui-monospace, SFMono-Regular, monospace;
+  --font-icon: 'Material Symbols Rounded';
+
+  /* Hyprland animation curves (from ~/.config/hypr/hyprland/animations.lua) */
+  --curve-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --curve-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --curve-standard: cubic-bezier(0.2, 0, 0, 1);
+  --curve-special-ws: cubic-bezier(0.05, 0.7, 0.1, 1);
+
+  /* Caelestia frame & shell geometry (from hyprctl monitors reserved: 60 10 10 10) */
+  --bar-width: 60px;
+  --border-thickness: 10px;
+  --border-rounding: 22px;
+
+  /* Hyprland window & gap defaults (from ~/.config/hypr/variables.lua) */
+  --hypr-gap-in: 5px;
+  --hypr-gap-out: 10px;
+  --hypr-gap-solo: 20px;
+  --hypr-rounding: 15px;
+  --hypr-border-size: 1px;
+  --hypr-opacity: 0.95;
+  --hypr-blur-size: 8px;
+
+  /* Material 3 tokens (default Dynamic TonalSpot Dark from scheme.json) */
+  --m3-background: #0a0f0e;
+  --m3-on-background: #dde8e3;
+  --m3-surface: #0a0f0e;
+  --m3-surface-dim: #0a0f0e;
+  --m3-surface-bright: #242e2b;
+  --m3-surface-container-lowest: #000000;
+  --m3-surface-container-low: #0e1513;
+  --m3-surface-container: #131b19;
+  --m3-surface-container-high: #19211f;
+  --m3-surface-container-highest: #1e2825;
+  --m3-on-surface: #dde8e3;
+  --m3-surface-variant: #1e2825;
+  --m3-on-surface-variant: #a2aea9;
+  --m3-outline: #6d7874;
+  --m3-outline-variant: #404a47;
+  --m3-inverse-surface: #f6faf7;
+  --m3-inverse-on-surface: #515654;
+  --m3-shadow: #000000;
+  --m3-scrim: #000000;
+  --m3-surface-tint: #9dd1c2;
+  --m3-primary: #9dd1c2;
+  --m3-on-primary: #13483e;
+  --m3-primary-container: #295b50;
+  --m3-on-primary-container: #baeedf;
+  --m3-inverse-primary: #36685c;
+  --m3-secondary: #b1ccc4;
+  --m3-on-secondary: #2d453e;
+  --m3-secondary-container: #28403a;
+  --m3-on-secondary-container: #aac5bc;
+  --m3-tertiary: #b6ebfc;
+  --m3-on-tertiary: #215867;
+  --m3-tertiary-container: #a8ddee;
+  --m3-on-tertiary-container: #15505e;
+  --m3-error: #fa746f;
+  --m3-on-error: #490006;
+  --m3-error-container: #871f21;
+  --m3-on-error-container: #ff9993;
+  --m3-success: #b5ccba;
+  --m3-on-success: #213528;
+
+  /* Transparency variants matching Caelestia transparency.enabled = true */
+  --m3-surface-alpha: rgba(10, 15, 14, 0.88);
+  --m3-surface-container-alpha: rgba(19, 27, 25, 0.86);
+  --m3-surface-container-low-alpha: rgba(14, 21, 19, 0.88);
+  --hypr-active-border: rgba(157, 209, 194, 0.9);
+  --hypr-inactive-border: rgba(162, 174, 169, 0.08);
+  --hypr-shadow-color: rgba(54, 104, 92, 0.14);
+
+  /* Terminal palette (term0..term15 from scheme.json) */
+  --term-0: #343434;
+  --term-1: #769e00;
+  --term-2: #69e1ae;
+  --term-3: #92fbbc;
+  --term-4: #77b6aa;
+  --term-5: #7aaee9;
+  --term-6: #88d9bd;
+  --term-7: #cedcd0;
+  --term-8: #9ba59c;
+  --term-9: #85b900;
+  --term-10: #60f7bb;
+  --term-11: #d1ffdf;
+  --term-12: #a5c8bd;
+  --term-13: #cec06b;
+  --term-14: #92edcc;
+  --term-15: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--m3-surface);
+  color: var(--m3-on-surface);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.material-icon {
+  font-family: var(--font-icon);
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: 'FILL' 0, 'GRAD' -25, 'opsz' 24, 'wght' 400;
+}
+
+.material-icon.filled {
+  font-variation-settings: 'FILL' 1, 'GRAD' -25, 'opsz' 24, 'wght' 400;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Custom sleek Caelestia scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--m3-outline-variant) 70%, transparent);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--m3-primary);
+}

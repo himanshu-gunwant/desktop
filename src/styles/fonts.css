@@ -1,0 +1,31 @@
+@font-face {
+  font-family: 'Google Sans Flex';
+  src: url('/assets/fonts/google-sans-flex.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: oblique -10deg 0deg;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrainsMono Nerd Font';
+  src: url('/assets/fonts/jetbrains-mono-nf-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrainsMono Nerd Font';
+  src: url('/assets/fonts/jetbrains-mono-nf-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  src: url('/assets/fonts/material-symbols-rounded.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: block;
+}

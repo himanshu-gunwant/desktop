@@ -1,0 +1,349 @@
+.codium-root {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--m3-surface, #0a0f0e);
+  color: var(--m3-on-surface, #dde8e3);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.codium-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px 0 8px;
+  background: var(--m3-surface-container-low, #0e1513);
+  border-bottom: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 40%, transparent);
+  flex-shrink: 0;
+}
+
+.codium-tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.codium-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.codium-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--m3-on-surface-variant, #a2aea9);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.codium-tab:hover {
+  background: var(--m3-surface-container, #131b19);
+  color: var(--m3-on-surface, #dde8e3);
+}
+
+.codium-tab.active {
+  background: var(--m3-surface-container-high, #19211f);
+  color: var(--m3-on-surface, #dde8e3);
+  border-color: color-mix(in srgb, var(--m3-primary, #9dd1c2) 38%, transparent);
+}
+
+.codium-dirty-dot {
+  color: var(--m3-primary, #9dd1c2);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.codium-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  padding: 0;
+}
+
+.codium-tab-close:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--m3-outline-variant, #404a47) 50%, transparent);
+}
+
+.codium-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.codium-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 60%, transparent);
+  background: var(--m3-surface-container, #131b19);
+  color: var(--m3-on-surface, #dde8e3);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.codium-btn .material-icon {
+  font-size: 15px;
+}
+
+.codium-btn:hover {
+  background: var(--m3-surface-container-high, #19211f);
+}
+
+.codium-btn.primary {
+  background: var(--m3-primary-container, #295b50);
+  color: var(--m3-on-primary-container, #baeedf);
+  border-color: color-mix(in srgb, var(--m3-primary, #9dd1c2) 55%, transparent);
+}
+
+.codium-btn.primary:hover {
+  filter: brightness(1.1);
+}
+
+.codium-btn.active {
+  background: var(--m3-secondary-container, #28403a);
+  color: var(--m3-on-secondary-container, #aac5bc);
+  border-color: var(--m3-primary, #9dd1c2);
+}
+
+/* Main workspace split */
+.codium-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.codium-explorer {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--m3-surface-container-low, #0e1513);
+  border-right: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 40%, transparent);
+  overflow-y: auto;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.codium-section-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--m3-on-surface-variant, #a2aea9);
+  padding: 2px 8px;
+}
+
+.codium-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.codium-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--m3-on-surface, #dde8e3);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+
+.codium-tree-item:hover {
+  background: var(--m3-surface-container, #131b19);
+}
+
+.codium-tree-item.active {
+  background: color-mix(in srgb, var(--m3-primary-container, #295b50) 65%, transparent);
+  color: var(--m3-on-primary-container, #baeedf);
+}
+
+.codium-tree-item .material-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.codium-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Editor + optional markdown preview */
+.codium-editor-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  background: var(--m3-surface, #0a0f0e);
+}
+
+.codium-cm-host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.codium-cm-host .cm-editor {
+  height: 100%;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--m3-surface, #0a0f0e);
+  color: var(--m3-on-surface, #dde8e3);
+}
+
+.codium-cm-host .cm-scroller {
+  overflow: auto;
+  font-family: var(--font-mono);
+}
+
+.codium-cm-host .cm-content {
+  user-select: text;
+  -webkit-user-select: text;
+  padding: 10px 0;
+}
+
+.codium-cm-host .cm-focused {
+  outline: none;
+}
+
+/* Markdown preview */
+.codium-md-preview {
+  width: 46%;
+  min-width: 240px;
+  border-left: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 45%, transparent);
+  background: var(--m3-surface-container-low, #0e1513);
+  padding: 18px 20px;
+  overflow-y: auto;
+  user-select: text;
+  line-height: 1.6;
+}
+
+.codium-md-preview h1,
+.codium-md-preview h2,
+.codium-md-preview h3 {
+  color: var(--m3-primary, #9dd1c2);
+  margin: 0.7em 0 0.35em;
+  line-height: 1.25;
+}
+
+.codium-md-preview h1 {
+  font-size: 1.45em;
+  border-bottom: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 40%, transparent);
+  padding-bottom: 6px;
+}
+
+.codium-md-preview p {
+  margin: 0.5em 0;
+}
+
+.codium-md-preview blockquote {
+  margin: 0.6em 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--m3-primary, #9dd1c2);
+  background: var(--m3-surface-container, #131b19);
+  border-radius: 0 8px 8px 0;
+  color: var(--m3-on-surface-variant, #a2aea9);
+}
+
+.codium-md-preview code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--m3-surface-container-high, #19211f);
+  color: var(--m3-tertiary, #b6ebfc);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.codium-md-preview pre {
+  background: var(--m3-surface-container, #131b19);
+  border: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 40%, transparent);
+  border-radius: 9px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+
+.codium-md-preview a {
+  color: var(--m3-tertiary, #b6ebfc);
+}
+
+.codium-md-preview ul {
+  padding-left: 20px;
+  margin: 0.4em 0;
+}
+
+/* Statusbar */
+.codium-statusbar {
+  height: 24px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--m3-surface-container, #131b19);
+  border-top: 1px solid color-mix(in srgb, var(--m3-outline-variant, #404a47) 40%, transparent);
+  color: var(--m3-on-surface-variant, #a2aea9);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.codium-status-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (max-width: 700px) {
+  .codium-explorer {
+    width: 155px;
+  }
+
+  .codium-md-preview {
+    display: none;
+  }
+}

@@ -1,0 +1,792 @@
+/* Caelestia Drawers & Overlays — Faithful Material 3 Expressive Styles */
+
+.cel-drawer-surface {
+  background: var(--m3-surface-alpha);
+  color: var(--m3-on-surface);
+  backdrop-filter: blur(calc(var(--hypr-blur-size, 8px) * 1.6));
+  -webkit-backdrop-filter: blur(calc(var(--hypr-blur-size, 8px) * 1.6));
+  border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 42%, transparent);
+  box-shadow:
+    0 16px 42px color-mix(in srgb, var(--m3-shadow) 42%, transparent),
+    0 2px 8px color-mix(in srgb, var(--m3-shadow) 24%, transparent);
+}
+
+[data-theme-mode='light'] .cel-drawer-surface {
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.16),
+    0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.cel-card {
+  background: var(--m3-surface-container);
+  color: var(--m3-on-surface);
+  border-radius: 18px;
+}
+
+.cel-card-elevated {
+  background: var(--m3-surface-container-high);
+  color: var(--m3-on-surface);
+  border-radius: 16px;
+}
+
+.cel-backdrop-scrim {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--m3-scrim) 48%, transparent);
+  transition: opacity 260ms var(--curve-standard);
+}
+
+/* ============================================================================
+   1. LAUNCHER (Bottom-center sliding drawer)
+   ============================================================================ */
+.cel-launcher-shell {
+  position: fixed;
+  bottom: var(--border-thickness, 10px);
+  left: calc(var(--bar-width, 60px) + (100vw - var(--bar-width, 60px) - var(--border-thickness, 10px)) / 2);
+  transform: translate3d(-50%, 0, 0);
+  z-index: 6200;
+  max-width: calc(100vw - var(--bar-width, 60px) - var(--border-thickness, 10px) - 24px);
+  transition:
+    transform 320ms var(--curve-emphasized-decel),
+    opacity 220ms var(--curve-standard);
+}
+
+.cel-launcher-shell[data-open='false'] {
+  transform: translate3d(-50%, calc(100% + 28px), 0);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 240ms var(--curve-emphasized-accel),
+    opacity 180ms var(--curve-standard),
+    visibility 0ms linear 240ms;
+}
+
+.cel-launcher-shell[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.cel-launcher-card {
+  width: 580px;
+  max-width: 100%;
+  border-radius: 26px 26px 22px 22px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: width 260ms var(--curve-emphasized-decel);
+}
+
+.cel-launcher-card[data-mode='wallpaper'] {
+  width: min(860px, calc(100vw - var(--bar-width, 60px) - 40px));
+}
+
+.cel-launcher-results {
+  max-height: 368px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.cel-launcher-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 58px;
+  min-height: 58px;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 16px;
+  border: none;
+  background: transparent;
+  color: var(--m3-on-surface);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--curve-standard),
+    transform 120ms var(--curve-standard);
+}
+
+.cel-launcher-row:hover {
+  background: color-mix(in srgb, var(--m3-on-surface) 6%, transparent);
+}
+
+.cel-launcher-row[data-selected='true'] {
+  background: color-mix(in srgb, var(--m3-primary) 16%, var(--m3-surface-container-high));
+}
+
+.cel-launcher-row-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--m3-surface-container-high);
+  color: var(--m3-primary);
+}
+
+.cel-launcher-row[data-selected='true'] .cel-launcher-row-icon {
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+}
+
+.cel-launcher-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--m3-surface-container);
+  border-radius: 9999px;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 45%, transparent);
+  transition: border-color 160ms var(--curve-standard);
+}
+
+.cel-launcher-search:focus-within {
+  border-color: var(--m3-primary);
+}
+
+.cel-launcher-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--m3-on-surface);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cel-launcher-input::placeholder {
+  color: var(--m3-outline);
+}
+
+.cel-wallpaper-carousel {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 10px 8px 6px;
+  scroll-snap-type: x mandatory;
+}
+
+.cel-wallpaper-card {
+  flex: 0 0 230px;
+  scroll-snap-align: center;
+  background: var(--m3-surface-container);
+  border-radius: 16px;
+  padding: 8px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform: scale(0.92);
+  opacity: 0.8;
+  transition:
+    transform 220ms var(--curve-emphasized-decel),
+    border-color 160ms var(--curve-standard),
+    opacity 160ms var(--curve-standard);
+}
+
+.cel-wallpaper-card[data-selected='true'] {
+  transform: scale(1);
+  opacity: 1;
+  border-color: var(--m3-primary);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--m3-shadow) 38%, transparent);
+}
+
+/* ============================================================================
+   2. DASHBOARD (Top-center sliding drawer)
+   ============================================================================ */
+.cel-dashboard-shell {
+  position: fixed;
+  top: var(--border-thickness, 10px);
+  left: calc(var(--bar-width, 60px) + (100vw - var(--bar-width, 60px) - var(--border-thickness, 10px)) / 2);
+  transform: translate3d(-50%, 0, 0);
+  z-index: 6150;
+  max-width: calc(100vw - var(--bar-width, 60px) - var(--border-thickness, 10px) - 24px);
+  transition:
+    transform 340ms var(--curve-emphasized-decel),
+    opacity 220ms var(--curve-standard);
+}
+
+.cel-dashboard-shell[data-open='false'] {
+  transform: translate3d(-50%, calc(-100% - 28px), 0);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 240ms var(--curve-emphasized-accel),
+    opacity 180ms var(--curve-standard),
+    visibility 0ms linear 240ms;
+}
+
+.cel-dashboard-shell[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.cel-dashboard-card {
+  width: min(880px, calc(100vw - var(--bar-width, 60px) - 32px));
+  max-height: calc(100vh - 80px);
+  border-radius: 22px 22px 28px 28px;
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.cel-dashboard-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid color-mix(in srgb, var(--m3-outline-variant) 65%, transparent);
+  padding-bottom: 8px;
+}
+
+.cel-dashboard-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--m3-on-surface-variant);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 160ms var(--curve-standard),
+    background-color 160ms var(--curve-standard);
+}
+
+.cel-dashboard-tab:hover {
+  background: color-mix(in srgb, var(--m3-on-surface) 6%, transparent);
+}
+
+.cel-dashboard-tab[data-active='true'] {
+  color: var(--m3-primary);
+}
+
+.cel-dashboard-tab-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  height: 3px;
+  display: flex;
+  justify-content: center;
+  transition: transform 280ms var(--curve-emphasized-decel);
+  pointer-events: none;
+}
+
+.cel-dashboard-tab-indicator::after {
+  content: '';
+  width: 56px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--m3-primary);
+}
+
+.cel-dashboard-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: calc(100vh - 170px);
+}
+
+.cel-dash-grid {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 86px 228px;
+  grid-template-rows: auto auto;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .cel-dash-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .cel-dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   3. SIDEBAR (Right notification dock)
+   ============================================================================ */
+.cel-sidebar-shell {
+  position: fixed;
+  top: var(--border-thickness, 10px);
+  right: var(--border-thickness, 10px);
+  bottom: var(--border-thickness, 10px);
+  width: min(370px, calc(100vw - 24px));
+  z-index: 6180;
+  border-radius: 26px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition:
+    transform 300ms var(--curve-emphasized-decel),
+    opacity 200ms var(--curve-standard);
+}
+
+.cel-sidebar-shell[data-open='false'] {
+  transform: translate3d(calc(100% + 28px), 0, 0);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 240ms var(--curve-emphasized-accel),
+    opacity 180ms var(--curve-standard),
+    visibility 0ms linear 240ms;
+}
+
+.cel-sidebar-shell[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* ============================================================================
+   4. UTILITIES (Bottom-right drawer)
+   ============================================================================ */
+.cel-utilities-shell {
+  position: fixed;
+  right: var(--border-thickness, 10px);
+  bottom: var(--border-thickness, 10px);
+  width: min(356px, calc(100vw - 24px));
+  z-index: 6190;
+  border-radius: 26px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    transform 300ms var(--curve-emphasized-decel),
+    opacity 200ms var(--curve-standard);
+}
+
+.cel-utilities-shell[data-open='false'] {
+  transform: translate3d(0, calc(100% + 28px), 0);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 220ms var(--curve-emphasized-accel),
+    opacity 180ms var(--curve-standard),
+    visibility 0ms linear 220ms;
+}
+
+.cel-utilities-shell[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.cel-toggle-pill {
+  height: 44px;
+  border-radius: 9999px;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: var(--m3-surface-container-highest);
+  color: var(--m3-on-surface-variant);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 180ms var(--curve-standard),
+    color 180ms var(--curve-standard),
+    border-radius 180ms var(--curve-emphasized-decel),
+    transform 120ms var(--curve-standard);
+}
+
+.cel-toggle-pill:active {
+  transform: scale(0.95);
+  border-radius: 14px;
+}
+
+.cel-toggle-pill[data-active='true'] {
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+  border-radius: 16px;
+}
+
+/* M3 Switch */
+.cel-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid var(--m3-outline);
+  background: var(--m3-surface-container-highest);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms var(--curve-standard),
+    border-color 180ms var(--curve-standard);
+}
+
+.cel-switch[data-checked='true'] {
+  background: var(--m3-primary);
+  border-color: var(--m3-primary);
+}
+
+.cel-switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--m3-outline);
+  transform: translate3d(0, -50%, 0);
+  transition:
+    transform 200ms var(--curve-emphasized-decel),
+    width 160ms var(--curve-standard),
+    height 160ms var(--curve-standard),
+    background-color 160ms var(--curve-standard);
+}
+
+.cel-switch[data-checked='true'] .cel-switch-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--m3-on-primary);
+  transform: translate3d(20px, -50%, 0);
+}
+
+/* ============================================================================
+   5. SESSION MENU (Right-center vertical capsule)
+   ============================================================================ */
+.cel-session-shell {
+  position: fixed;
+  top: 50%;
+  right: var(--border-thickness, 10px);
+  transform: translate3d(0, -50%, 0);
+  z-index: 6300;
+  border-radius: 28px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition:
+    transform 300ms var(--curve-emphasized-decel),
+    opacity 200ms var(--curve-standard);
+}
+
+.cel-session-shell[data-open='false'] {
+  transform: translate3d(calc(100% + 28px), -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 220ms var(--curve-emphasized-accel),
+    opacity 180ms var(--curve-standard),
+    visibility 0ms linear 220ms;
+}
+
+.cel-session-shell[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.cel-session-btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  border: none;
+  background: var(--m3-surface-container);
+  color: var(--m3-on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 180ms var(--curve-standard),
+    color 180ms var(--curve-standard),
+    border-radius 180ms var(--curve-emphasized-decel),
+    transform 120ms var(--curve-standard);
+}
+
+.cel-session-btn:hover,
+.cel-session-btn:focus-visible,
+.cel-session-btn[data-focused='true'] {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  border-radius: 26px;
+}
+
+.cel-session-btn:active {
+  transform: scale(0.94);
+  border-radius: 14px;
+}
+
+/* ============================================================================
+   6. OSD PANEL (Right-edge vertical pill sliders)
+   ============================================================================ */
+.cel-osd-shell {
+  position: fixed;
+  top: 50%;
+  right: calc(var(--border-thickness, 10px) + 6px);
+  transform: translate3d(0, -50%, 0);
+  z-index: 6250;
+  border-radius: 26px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    transform 260ms var(--curve-emphasized-decel),
+    opacity 200ms var(--curve-standard);
+}
+
+.cel-osd-shell[data-open='false'] {
+  transform: translate3d(calc(100% + 28px), -50%, 0);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 220ms var(--curve-emphasized-accel),
+    opacity 180ms var(--curve-standard),
+    visibility 0ms linear 220ms;
+}
+
+.cel-osd-shell[data-open='true'] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.cel-osd-slider {
+  position: relative;
+  width: 44px;
+  height: 156px;
+  border-radius: 9999px;
+  background: var(--m3-surface-container-high);
+  cursor: ns-resize;
+  touch-action: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.cel-osd-slider-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 9999px;
+  background: var(--m3-secondary);
+  transition: height 75ms linear;
+}
+
+.cel-osd-slider[data-dragging='true'] .cel-osd-slider-fill {
+  transition: none;
+}
+
+.cel-osd-slider-thumb {
+  position: absolute;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--m3-inverse-surface);
+  color: var(--m3-inverse-on-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--m3-shadow) 32%, transparent);
+  transition: bottom 75ms linear;
+  pointer-events: none;
+}
+
+.cel-osd-slider[data-dragging='true'] .cel-osd-slider-thumb {
+  transition: none;
+}
+
+/* ============================================================================
+   7. TOASTS OVERLAY (Bottom-right floating stack)
+   ============================================================================ */
+@keyframes cel-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 10px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cel-toasts-stack {
+  position: fixed;
+  right: calc(var(--border-thickness, 10px) + 14px);
+  bottom: calc(var(--border-thickness, 10px) + 14px);
+  width: min(350px, calc(100vw - 28px));
+  z-index: 6400;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  transition: transform 240ms var(--curve-emphasized-decel);
+}
+
+.cel-toasts-stack[data-shift-left='true'] {
+  transform: translate3d(-384px, 0, 0);
+}
+
+.cel-toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  cursor: pointer;
+  animation: cel-toast-in 240ms var(--curve-emphasized-decel) both;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--m3-shadow) 36%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    transform 140ms var(--curve-standard),
+    opacity 140ms var(--curve-standard);
+}
+
+.cel-toast-item:hover {
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   8. LOCK SCREEN (Fullscreen blurred 3-column layout)
+   ============================================================================ */
+@keyframes cel-lock-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cel-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  transition: opacity 280ms var(--curve-standard);
+}
+
+.cel-lock-panel {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 94vw);
+  height: min(740px, 88vh);
+  border-radius: 34px;
+  padding: 26px;
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 340px) minmax(260px, 1fr);
+  gap: 28px;
+  animation: cel-lock-enter 340ms var(--curve-emphasized-decel) both;
+}
+
+@media (max-width: 960px) {
+  .cel-lock-panel {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: 92vh;
+    overflow-y: auto;
+    gap: 16px;
+  }
+}
+
+/* ============================================================================
+   9. AREA PICKER (Crosshair region screenshot)
+   ============================================================================ */
+.cel-areapicker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+
+.cel-areapicker-hole {
+  position: absolute;
+  border: 2px solid var(--m3-primary);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--m3-secondary-container) 34%, rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  transition:
+    left 80ms var(--curve-standard),
+    top 80ms var(--curve-standard),
+    width 80ms var(--curve-standard),
+    height 80ms var(--curve-standard);
+}
+
+.cel-areapicker-hole[data-dragging='true'] {
+  transition: none;
+}
+
+/* Mobile responsiveness for bottom dock */
+@media (max-width: 767px) {
+  .cel-launcher-shell {
+    left: 50%;
+    bottom: 66px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .cel-launcher-results {
+    max-height: 244px;
+  }
+
+  .cel-dashboard-shell {
+    left: 50%;
+    top: 8px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .cel-utilities-shell {
+    bottom: 66px;
+    right: 8px;
+  }
+
+  .cel-toasts-stack {
+    top: 58px;
+    bottom: auto !important;
+    right: 8px;
+    flex-direction: column;
+  }
+
+  .cel-toasts-stack[data-shift-left='true'] {
+    transform: none;
+  }
+}

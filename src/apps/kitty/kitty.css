@@ -1,0 +1,217 @@
+.kitty-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--m3-surface) 60%, transparent);
+  color: var(--term-7);
+  font-family: var(--font-mono);
+}
+
+.kitty-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 25px;
+  overflow: hidden;
+}
+
+@media (max-width: 560px) {
+  .kitty-stage-wrap {
+    padding: 12px;
+  }
+}
+
+.kitty-terminal-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.kitty-xterm-host {
+  width: 100%;
+  height: 100%;
+}
+
+.kitty-xterm-host .xterm {
+  height: 100%;
+}
+
+.kitty-xterm-host .xterm-viewport {
+  background-color: transparent !important;
+  scrollbar-width: thin;
+}
+
+.kitty-xterm-host .xterm-screen {
+  background-color: transparent !important;
+}
+
+.kitty-sprite-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.kitty-sprite-img {
+  position: absolute;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Interactive Easter Egg Overlays */
+.kitty-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--m3-surface-container-lowest) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--m3-on-surface);
+  font-family: var(--font-mono);
+  outline: none;
+}
+
+.kitty-overlay-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kitty-overlay-hud {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--m3-on-surface-variant);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--m3-surface-container-lowest) 82%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.kitty-overlay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--m3-surface-container) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m3-primary) 30%, transparent);
+  color: var(--m3-primary);
+  font-size: 11px;
+  pointer-events: auto;
+}
+
+.kitty-overlay-close {
+  border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 70%, transparent);
+  background: color-mix(in srgb, var(--m3-surface-container) 85%, transparent);
+  color: var(--m3-on-surface);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.kitty-overlay-close:hover {
+  border-color: var(--m3-primary);
+  color: var(--m3-primary);
+}
+
+.kitty-pokedex-body,
+.kitty-kurukuru-body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  text-align: center;
+}
+
+.kitty-pokedex-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 28px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--m3-surface-container) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--m3-primary) 28%, transparent);
+  max-width: 420px;
+  width: 100%;
+}
+
+.kitty-pokedex-sprite {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.kitty-pokedex-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--m3-primary);
+}
+
+.kitty-pokedex-meta {
+  font-size: 12px;
+  color: var(--m3-on-surface-variant);
+  line-height: 1.5;
+}
+
+.kitty-pokedex-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kitty-btn {
+  border: 1px solid var(--m3-outline-variant);
+  background: var(--m3-surface-container-high);
+  color: var(--m3-on-surface);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kitty-btn:hover {
+  border-color: var(--m3-primary);
+  color: var(--m3-primary);
+}
+
+.kitty-kurukuru-img {
+  width: 156px;
+  height: 156px;
+  object-fit: contain;
+  border-radius: 16px;
+  cursor: pointer;
+}
