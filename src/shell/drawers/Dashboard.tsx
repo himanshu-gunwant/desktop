@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDesktopStore } from '@/core/services/desktopStore';
+import { useWeather } from '@/core/services/weather';
 import { selectHasFullscreenOnActiveWorkspace, useWmStore } from '@/core/wm/store';
 import './drawers.css';
 
@@ -50,36 +51,6 @@ export const CAELESTIA_PLAYLIST: TrackInfo[] = [
     cover: '/assets/sprites/charizard.webp',
     bpm: 128,
   },
-];
-
-interface WeatherSlot {
-  label: string;
-  subLabel: string;
-  icon: string;
-  tempC: number;
-  minC: number;
-  maxC: number;
-  precip: number;
-  desc: string;
-}
-
-const HOURLY_SLOTS: WeatherSlot[] = [
-  { label: 'Now', subLabel: '28°', icon: 'partly_cloudy_day', tempC: 28, minC: 24, maxC: 31, precip: 10, desc: 'Partly Cloudy' },
-  { label: '15:00', subLabel: '30°', icon: 'clear_day', tempC: 30, minC: 24, maxC: 31, precip: 5, desc: 'Warm Sun' },
-  { label: '18:00', subLabel: '27°', icon: 'partly_cloudy_day', tempC: 27, minC: 24, maxC: 30, precip: 15, desc: 'Breezy Dusk' },
-  { label: '21:00', subLabel: '25°', icon: 'cloud', tempC: 25, minC: 23, maxC: 27, precip: 20, desc: 'Scattered Clouds' },
-  { label: '00:00', subLabel: '24°', icon: 'rainy', tempC: 24, minC: 22, maxC: 25, precip: 45, desc: 'Light Shower' },
-  { label: '03:00', subLabel: '23°', icon: 'foggy', tempC: 23, minC: 22, maxC: 24, precip: 25, desc: 'Cool Mist' },
-];
-
-const DAILY_FORECAST: WeatherSlot[] = [
-  { label: 'Today', subLabel: 'Nov 27', icon: 'partly_cloudy_day', tempC: 28, minC: 23, maxC: 31, precip: 15, desc: 'Partly Cloudy' },
-  { label: 'Sat', subLabel: 'Nov 28', icon: 'clear_day', tempC: 31, minC: 24, maxC: 32, precip: 5, desc: 'Clear' },
-  { label: 'Sun', subLabel: 'Nov 29', icon: 'rainy', tempC: 26, minC: 22, maxC: 28, precip: 65, desc: 'Passing Showers' },
-  { label: 'Mon', subLabel: 'Nov 30', icon: 'thunderstorm', tempC: 25, minC: 22, maxC: 27, precip: 80, desc: 'Evening Storm' },
-  { label: 'Tue', subLabel: 'Dec 1', icon: 'cloud', tempC: 27, minC: 22, maxC: 29, precip: 25, desc: 'Overcast' },
-  { label: 'Wed', subLabel: 'Dec 2', icon: 'partly_cloudy_day', tempC: 29, minC: 23, maxC: 30, precip: 10, desc: 'Mild Breeze' },
-  { label: 'Thu', subLabel: 'Dec 3', icon: 'clear_day', tempC: 30, minC: 23, maxC: 32, precip: 5, desc: 'Sunny' },
 ];
 
 const DASHBOARD_TABS = [
@@ -176,6 +147,7 @@ export const Dashboard: React.FC = () => {
   const windowCount = useWmStore((s) => Object.keys(s.windows).length);
 
   const [now, setNow] = useState(() => new Date());
+  const weather = useWeather(isOpen);
   const [hasOpened, setHasOpened] = useState(isOpen);
   const [calCursor, setCalCursor] = useState(() => {
     const d = new Date();
@@ -425,11 +397,11 @@ export const Dashboard: React.FC = () => {
                 title="Open Weather Tab"
               >
                 <span className="material-icon" style={{ fontSize: 34, color: 'var(--m3-secondary)' }}>
-                  partly_cloudy_day
+                  {weather.icon}
                 </span>
-                <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--m3-primary)' }}>28°C</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--m3-primary)' }}>{weather.tempC}°C</div>
                 <div style={{ fontSize: 11, color: 'var(--m3-on-surface-variant)', textAlign: 'center' }}>
-                  Partly Cloudy
+                  {weather.desc}
                 </div>
               </div>
 
@@ -1153,7 +1125,7 @@ export const Dashboard: React.FC = () => {
               {/* City + Sunrise/Sunset Header */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
                 <div>
-                  <div style={{ fontSize: 22, fontWeight: 700 }}>Tiruchirappalli</div>
+                  <div style={{ fontSize: 22, fontWeight: 700 }}>{weather.city}</div>
                   <div style={{ fontSize: 12, color: 'var(--m3-on-surface-variant)' }}>
                     {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                   </div>
@@ -1165,7 +1137,7 @@ export const Dashboard: React.FC = () => {
                     </span>
                     <div>
                       <div style={{ fontSize: 10, color: 'var(--m3-on-surface-variant)' }}>Sunrise</div>
-                      <div style={{ fontSize: 12, fontWeight: 600 }}>06:14</div>
+                      <div style={{ fontSize: 12, fontWeight: 600 }}>{weather.sunrise}</div>
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -1174,7 +1146,7 @@ export const Dashboard: React.FC = () => {
                     </span>
                     <div>
                       <div style={{ fontSize: 10, color: 'var(--m3-on-surface-variant)' }}>Sunset</div>
-                      <div style={{ fontSize: 12, fontWeight: 600 }}>17:48</div>
+                      <div style={{ fontSize: 12, fontWeight: 600 }}>{weather.sunset}</div>
                     </div>
                   </div>
                 </div>
@@ -1193,12 +1165,12 @@ export const Dashboard: React.FC = () => {
                 }}
               >
                 <span className="material-icon" style={{ fontSize: 64, color: 'var(--m3-secondary)' }}>
-                  partly_cloudy_day
+                  {weather.icon}
                 </span>
                 <div>
-                  <div style={{ fontSize: 42, fontWeight: 600, lineHeight: 1, color: 'var(--m3-primary)' }}>28°C</div>
+                  <div style={{ fontSize: 42, fontWeight: 600, lineHeight: 1, color: 'var(--m3-primary)' }}>{weather.tempC}°C</div>
                   <div style={{ fontSize: 13, color: 'var(--m3-on-surface-variant)', marginTop: 4 }}>
-                    Partly Cloudy · Gentle Breeze
+                    {weather.desc} · {weather.windDesc}
                   </div>
                 </div>
               </div>
@@ -1206,9 +1178,9 @@ export const Dashboard: React.FC = () => {
               {/* Detail Strip */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
                 {[
-                  { icon: 'water_drop', label: 'Humidity', value: '62%', color: 'var(--m3-secondary)' },
-                  { icon: 'thermostat', label: 'Feels Like', value: '30°C', color: 'var(--m3-primary)' },
-                  { icon: 'air', label: 'Wind', value: '14 km/h', color: 'var(--m3-tertiary)' },
+                  { icon: 'water_drop', label: 'Humidity', value: `${weather.humidityPct}%`, color: 'var(--m3-secondary)' },
+                  { icon: 'thermostat', label: 'Feels Like', value: `${weather.feelsLikeC}°C`, color: 'var(--m3-primary)' },
+                  { icon: 'air', label: 'Wind', value: `${weather.windKmh} km/h`, color: 'var(--m3-tertiary)' },
                 ].map((stat) => (
                   <div
                     key={stat.label}
@@ -1238,7 +1210,7 @@ export const Dashboard: React.FC = () => {
                 Hourly Forecast
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8 }}>
-                {HOURLY_SLOTS.map((slot, i) => (
+                {weather.hourly.map((slot, i) => (
                   <div
                     key={slot.label}
                     className="cel-card"
@@ -1269,7 +1241,7 @@ export const Dashboard: React.FC = () => {
                 7-Day Forecast
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 8 }}>
-                {DAILY_FORECAST.map((day, idx) => (
+                {weather.daily.map((day, idx) => (
                   <div
                     key={day.label}
                     className="cel-card"

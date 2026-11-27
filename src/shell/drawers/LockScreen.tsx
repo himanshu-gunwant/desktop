@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDesktopStore } from '@/core/services/desktopStore';
+import { useWeather } from '@/core/services/weather';
 import { useWmStore } from '@/core/wm/store';
 import { CAELESTIA_PLAYLIST } from './Dashboard';
 import './drawers.css';
@@ -15,15 +16,9 @@ const TERM_BOX_VARS = [
   'var(--term-7)',
 ];
 
-const LOCK_FORECAST = [
-  { time: 'Now', temp: '28°', icon: 'partly_cloudy_day', precip: '10%' },
-  { time: '15:00', temp: '30°', icon: 'clear_day', precip: '5%' },
-  { time: '18:00', temp: '27°', icon: 'partly_cloudy_day', precip: '15%' },
-  { time: '21:00', temp: '25°', icon: 'cloud', precip: '20%' },
-];
-
 export const LockScreen: React.FC = () => {
   const isLocked = useDesktopStore((s) => s.drawers.lock);
+  const weather = useWeather(isLocked);
   const wallpapers = useDesktopStore((s) => s.wallpapers);
   const activeWallpaperId = useDesktopStore((s) => s.activeWallpaperId);
   const notifications = useDesktopStore((s) => s.notifications);
@@ -162,15 +157,17 @@ export const LockScreen: React.FC = () => {
             style={{ padding: 16, borderRadius: 24, display: 'flex', flexDirection: 'column', gap: 12 }}
           >
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 13, color: 'var(--m3-on-surface-variant)' }}>Partly Cloudy</div>
+              <div style={{ fontSize: 13, color: 'var(--m3-on-surface-variant)' }}>{weather.desc}</div>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 2 }}>
-                <span style={{ fontSize: 34, fontWeight: 700, color: 'var(--m3-primary)' }}>28°C</span>
+                <span style={{ fontSize: 34, fontWeight: 700, color: 'var(--m3-primary)' }}>{weather.tempC}°C</span>
                 <span className="material-icon" style={{ fontSize: 34, color: 'var(--m3-secondary)' }}>
-                  partly_cloudy_day
+                  {weather.icon}
                 </span>
               </div>
-              <div style={{ fontSize: 12, color: 'var(--m3-on-surface-variant)' }}>Feels like 30°C</div>
-              <div style={{ fontSize: 11, color: 'var(--m3-outline)', marginTop: 2 }}>High 31° • Low 23°</div>
+              <div style={{ fontSize: 12, color: 'var(--m3-on-surface-variant)' }}>Feels like {weather.feelsLikeC}°C</div>
+              <div style={{ fontSize: 11, color: 'var(--m3-outline)', marginTop: 2 }}>
+                High {weather.highC}° • Low {weather.lowC}°
+              </div>
             </div>
 
             <div
@@ -184,8 +181,8 @@ export const LockScreen: React.FC = () => {
                 <span>Hourly forecast</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
-                {LOCK_FORECAST.map((slot, i) => (
-                  <div key={slot.time} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                {weather.hourly.slice(0, 4).map((slot, i) => (
+                  <div key={slot.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
                     <span
                       style={{
                         padding: '3px 7px',
@@ -196,13 +193,13 @@ export const LockScreen: React.FC = () => {
                         fontWeight: 700,
                       }}
                     >
-                      {slot.temp}
+                      {slot.subLabel}
                     </span>
                     <span className="material-icon" style={{ fontSize: 18, color: 'var(--m3-secondary)' }}>
                       {slot.icon}
                     </span>
-                    <span style={{ fontSize: 10, color: 'var(--m3-primary)' }}>{slot.precip}</span>
-                    <span style={{ fontSize: 10, color: 'var(--m3-on-surface-variant)' }}>{slot.time}</span>
+                    <span style={{ fontSize: 10, color: 'var(--m3-primary)' }}>{slot.precip}%</span>
+                    <span style={{ fontSize: 10, color: 'var(--m3-on-surface-variant)' }}>{slot.label}</span>
                   </div>
                 ))}
               </div>

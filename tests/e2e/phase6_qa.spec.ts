@@ -65,6 +65,47 @@ function rectsOverlap(
   );
 }
 
+async function mockOpenMeteoWeather(page: Page) {
+  await page.route('https://api.open-meteo.com/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        current: {
+          time: '2026-11-27T15:00',
+          temperature_2m: 31.2,
+          relative_humidity_2m: 58,
+          apparent_temperature: 33.8,
+          is_day: 1,
+          weather_code: 1,
+          wind_speed_10m: 12.4,
+        },
+        hourly: {
+          time: [
+            '2026-11-27T15:00',
+            '2026-11-27T18:00',
+            '2026-11-27T21:00',
+            '2026-11-28T00:00',
+            '2026-11-28T03:00',
+            '2026-11-28T06:00',
+          ],
+          weather_code: [1, 2, 3, 0, 0, 1],
+          temperature_2m: [31, 28, 25, 24, 23, 25],
+          precipitation_probability: [10, 15, 20, 5, 5, 10],
+        },
+        daily: {
+          time: ['2026-11-27', '2026-11-28'],
+          weather_code: [1, 0],
+          temperature_2m_max: [32, 33],
+          temperature_2m_min: [23, 24],
+          sunrise: ['2026-11-27T06:14', '2026-11-28T06:14'],
+          sunset: ['2026-11-27T17:48', '2026-11-28T17:48'],
+        },
+      }),
+    });
+  });
+}
+
 test.describe('Phase 6 QA, Live Zen Browser & Parity (1920x1080)', () => {
   test.beforeEach(async ({}, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-1080p', 'Desktop 1080p suite only');
@@ -267,7 +308,8 @@ test.describe('Phase 6 QA, Live Zen Browser & Parity (1920x1080)', () => {
   test('3-window Hyprland BSP tiling, AreaPicker, A11y names, tab-visibility pause & reducedMotion 0.01ms', async ({
     page,
   }, testInfo) => {
-    const guards = attachNetworkAndErrorGuards(page);
+    const guards = attachNetworkAndErrorGuards(page, /^https:\/\/api\.open-meteo\.com/);
+    await mockOpenMeteoWeather(page);
     await page.goto('/');
     await dismissWelcomeToastIfPresent(page);
 
@@ -442,7 +484,8 @@ test.describe('Phase 6 QA, Live Zen Browser & Parity (1920x1080)', () => {
   test('LeftBar hover-before-click popout pin, floating app rules, Dashboard thermostat/1-window, and Launcher integral row sizing', async ({
     page,
   }) => {
-    const guards = attachNetworkAndErrorGuards(page);
+    const guards = attachNetworkAndErrorGuards(page, /^https:\/\/api\.open-meteo\.com/);
+    await mockOpenMeteoWeather(page);
     await page.goto('/');
     await dismissWelcomeToastIfPresent(page);
 
@@ -478,6 +521,13 @@ test.describe('Phase 6 QA, Live Zen Browser & Parity (1920x1080)', () => {
     const perfText = await perfTab.innerText();
     expect(perfText).not.toMatch(/THERMOMETER/);
     expect(await perfTab.locator('.material-icon', { hasText: 'thermostat' }).count()).toBeGreaterThan(0);
+
+    // Verify Weather tab renders Tiruchirappalli live Open-Meteo data
+    await dash.getByRole('tab', { name: /Weather/i }).click();
+    const weatherTab = page.locator('[data-testid="dashboard-tab-weather"]');
+    await expect(weatherTab).toContainText('Tiruchirappalli');
+    await expect(weatherTab).toContainText('31°C');
+
     await page.keyboard.press('Escape');
 
     // 3. Launcher integral row height: bottom visible row never slices mid-text
