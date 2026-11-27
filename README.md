@@ -104,7 +104,7 @@ Cloudflare Pages configuration:
 - **Environment variables**:
   - `NODE_VERSION=22`
   - `HYPERBEAM_API_KEY` *(Secret, optional)* — enables live Hyperbeam Cloud Browser sessions inside Zen Browser; when unset, Zen Browser automatically falls back to sandboxed iframes and local snapshots.
-  - `HYPERBEAM_MAX_VMS` *(optional, default `2`, clamped `1–10`)* — max concurrent active Hyperbeam VMs allowed to protect the 10,000 free min/month quota (alongside per-IP `12s` cooldown, `20s` offline / `2m` inactive / `5m` max session timeouts, single-VM tab reuse, and immediate teardown on window close).
+  - `HYPERBEAM_MAX_VMS` *(optional, default `1`, clamped `1–10`)* — max concurrent active Hyperbeam VMs allowed to protect the 10,000 free min/month quota (alongside per-IP `12s` cooldown, `20s` offline / `2m` inactive / `5m` max session timeouts, single-VM tab reuse, and immediate teardown on window close).
 - **Custom domain**: `desktop.himanshugunwant.com`
 
 ## Third-Party Assets, Attribution & Licensing

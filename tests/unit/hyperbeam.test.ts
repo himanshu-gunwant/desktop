@@ -188,6 +188,23 @@ describe('Cloudflare Pages Function /api/hyperbeam guardrails', () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(
+        new Response(JSON.stringify({ results: [{ id: 'vm-1' }] }), { status: 200 }),
+      );
+
+    // Default HYPERBEAM_MAX_VMS is 1 to match free-tier single-VM concurrency safely
+    const atDefaultCap = await onRequest({
+      request: makeApiRequest('POST', { start_url: 'https://example.com' }),
+      env: { HYPERBEAM_API_KEY: 'hb_test_key' },
+    });
+    expect(atDefaultCap.status).toBe(200);
+    expect(await atDefaultCap.json()).toMatchObject({
+      available: false,
+      reason: 'capacity_reached',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fetchMock
+      .mockResolvedValueOnce(
         new Response(JSON.stringify({ results: [{ id: 'vm-1' }, { id: 'vm-2' }] }), { status: 200 }),
       );
 
@@ -200,7 +217,7 @@ describe('Cloudflare Pages Function /api/hyperbeam guardrails', () => {
       available: false,
       reason: 'capacity_reached',
     });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
 
     fetchMock
       .mockResolvedValueOnce(new Response(JSON.stringify({ results: [{ id: 'vm-1' }] }), { status: 200 }))
@@ -224,7 +241,7 @@ describe('Cloudflare Pages Function /api/hyperbeam guardrails', () => {
       session_id: 'hb-session-9999',
     });
 
-    const createCall = fetchMock.mock.calls[2];
+    const createCall = fetchMock.mock.calls[3];
     expect(createCall[0]).toBe('https://engine.hyperbeam.com/v0/vm');
     const createPayload = JSON.parse(String((createCall[1] as RequestInit).body));
     expect(createPayload).toEqual({
@@ -356,5 +373,45 @@ describe('hyperbeamClient session reuse, cooldown, and teardown', () => {
     await teardownHyperbeamSession();
     expect(mockDestroy).toHaveBeenCalledTimes(1);
     expect(getHyperbeamActiveInfo().connected).toBe(false);
+  });
+
+  it('closes orphaned VM session and cleans up host element if SDK initialization throws', async () => {
+    const slot = document.createElement('div');
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            available: true,
+            session_id: 'hb-orphan-4321',
+            embed_url: 'https://embed.hyperbeam.com/hb-orphan-4321',
+            expires_in_sec: 300,
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+
+    mockHyperbeamInit.mockRejectedValueOnce(
+      new TypeError('Failed to fetch dynamically imported module: blob:test'),
+    );
+
+    const originalBeacon = navigator.sendBeacon;
+    const beaconSpy = vi.fn().mockReturnValue(false);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beaconSpy, configurable: true });
+
+    try {
+      const res = await navigateHyperbeamSession(slot, 'https://youtube.com');
+      expect(res.ok).toBe(false);
+      expect(res.message).toContain('Failed to fetch dynamically imported module');
+      expect(slot.querySelector('[data-testid="zen-hyperbeam-host"]')).toBeNull();
+      expect(beaconSpy).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith(
+        '/api/hyperbeam',
+        expect.objectContaining({ method: 'DELETE' }),
+      );
+    } finally {
+      Object.defineProperty(navigator, 'sendBeacon', { value: originalBeacon, configurable: true });
+    }
   });
 });

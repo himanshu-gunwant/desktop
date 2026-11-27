@@ -17,7 +17,7 @@ const SESSION_TIMEOUTS = {
   absolute: 300,
 };
 const IP_COOLDOWN_SEC = 12;
-const DEFAULT_MAX_VMS = 2;
+const DEFAULT_MAX_VMS = 1;
 
 function isAllowedOrigin(origin: string | null, env: Env): boolean {
   if (!origin) return false;
@@ -287,14 +287,15 @@ export async function onRequest(context: CfRequestContext): Promise<Response> {
 
     if (!createRes.ok) {
       const errText = await createRes.text().catch(() => '');
-      const reason = createRes.status === 429 || /quota|limit|payment/i.test(errText)
-        ? 'quota_exhausted'
-        : 'upstream_error';
+      const isLimit = createRes.status === 429 || /quota|limit|payment|concurrent/i.test(errText);
+      const reason = isLimit ? 'capacity_reached' : 'upstream_error';
       return jsonResponse(
         {
           available: false,
           reason,
-          message: `Hyperbeam returned HTTP ${createRes.status}; falling back locally.`,
+          message: isLimit
+            ? 'Hyperbeam concurrency or rate limit reached right now; falling back locally.'
+            : `Hyperbeam returned HTTP ${createRes.status}; falling back locally.`,
         },
         200,
         origin,

@@ -99,6 +99,26 @@ export async function teardownHyperbeamSession(): Promise<void> {
   sendCloseBeacon(prev.sessionId);
 }
 
+function safeResizeHyperbeam(hb: HyperbeamEmbed, slotEl: HTMLElement | null): void {
+  if (!slotEl) return;
+  const rawW = Math.floor(slotEl.clientWidth);
+  const rawH = Math.floor(slotEl.clientHeight);
+  if (rawW < 256 || rawH < 256) return;
+  let w = Math.min(3840, rawW);
+  let h = Math.min(3840, rawH);
+  const maxArea = typeof hb.maxArea === 'number' && hb.maxArea > 0 ? hb.maxArea : 1920 * 1080;
+  if (w * h > maxArea) {
+    const scale = Math.sqrt(maxArea / (w * h));
+    w = Math.max(256, Math.floor(w * scale));
+    h = Math.max(256, Math.floor(h * scale));
+  }
+  try {
+    void Promise.resolve(hb.resize(w, h)).catch(() => {});
+  } catch {
+    // Ignore SDK resize validation errors
+  }
+}
+
 export async function navigateHyperbeamSession(
   slotEl: HTMLElement | null,
   targetUrl: string,
@@ -129,9 +149,7 @@ export async function navigateHyperbeamSession(
         return navigateHyperbeamSession(slotEl, targetUrl, false);
       }
     }
-    if (slotEl && slotEl.clientWidth > 0 && slotEl.clientHeight > 0) {
-      void activeState.hb.resize(slotEl.clientWidth, slotEl.clientHeight).catch(() => {});
-    }
+    safeResizeHyperbeam(activeState.hb, slotEl);
     return {
       ok: true,
       sessionId: activeState.sessionId,
@@ -148,6 +166,8 @@ export async function navigateHyperbeamSession(
   }
 
   inflightConnect = (async (): Promise<HyperbeamSessionResult> => {
+    let createdSessionId: string | null = null;
+    let hostEl: HTMLDivElement | null = null;
     try {
       const res = await fetch('/api/hyperbeam', {
         method: 'POST',
@@ -187,7 +207,8 @@ export async function navigateHyperbeamSession(
         return { ok: false, reason, message: lastFallbackMessage };
       }
 
-      const hostEl = document.createElement('div');
+      createdSessionId = data.session_id;
+      hostEl = document.createElement('div');
       hostEl.setAttribute('data-testid', 'zen-hyperbeam-host');
       hostEl.style.width = '100%';
       hostEl.style.height = '100%';
@@ -200,7 +221,7 @@ export async function navigateHyperbeamSession(
       const hb = await Hyperbeam(hostEl, data.embed_url, {
         delegateKeyboard: true,
         volume: 0.7,
-        timeout: 15_000,
+        timeout: 20_000,
         onDisconnect: (ev) => {
           const closedId = activeState?.sessionId;
           if (closedId === data.session_id) {
@@ -231,19 +252,29 @@ export async function navigateHyperbeamSession(
         currentUrl: targetUrl,
         expiresAtMs,
       };
+      createdSessionId = null;
 
-      if (slotEl && slotEl.clientWidth > 0 && slotEl.clientHeight > 0) {
-        void hb.resize(slotEl.clientWidth, slotEl.clientHeight).catch(() => {});
-      }
+      safeResizeHyperbeam(hb, slotEl);
 
       return {
         ok: true,
         sessionId: data.session_id,
         expiresAtMs,
       };
-    } catch {
-      lastFallbackReason = 'network_error';
-      lastFallbackMessage = 'Network error connecting to cloud browser endpoint.';
+    } catch (err) {
+      if (hostEl) {
+        hostEl.remove();
+      }
+      if (createdSessionId) {
+        sendCloseBeacon(createdSessionId);
+      }
+      const detail = err instanceof Error ? err.message : '';
+      const errName = err instanceof Error ? err.name : '';
+      lastFallbackReason =
+        errName === 'TimedOutError' ? 'sdk_timeout' : errName === 'OfflineError' ? 'offline' : 'network_error';
+      lastFallbackMessage = detail
+        ? `Cloud browser connection failed (${detail}).`
+        : 'Network error connecting to cloud browser endpoint.';
       unavailableUntilMs = Date.now() + 20_000;
       return { ok: false, reason: lastFallbackReason, message: lastFallbackMessage };
     } finally {
@@ -271,7 +302,5 @@ export function resizeHyperbeamToSlot(slotEl: HTMLElement | null): void {
   if (activeState.hostEl.parentElement !== slotEl) {
     slotEl.replaceChildren(activeState.hostEl);
   }
-  if (slotEl.clientWidth > 0 && slotEl.clientHeight > 0) {
-    void activeState.hb.resize(slotEl.clientWidth, slotEl.clientHeight).catch(() => {});
-  }
+  safeResizeHyperbeam(activeState.hb, slotEl);
 }
